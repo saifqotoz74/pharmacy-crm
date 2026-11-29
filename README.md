@@ -1,17 +1,48 @@
-# Pharmacy Refill CRM
+# pharmacy-crm
 
-Follow up with repeat-prescription customers before they run out. Static page, data saved in the browser (localStorage).
+Customer and refill reminder CRM for a pharmacy. Tracks who is on a regular medicine, when the next refill is due, and who has been contacted.
+
+Node API with no dependencies, Turso (libSQL) database, plain HTML/CSS/JS front end built for phones first. Rebuilt from the first localStorage version.
 
 ## What it does
-- Add customers with medication, last fill date and days supplied. The next refill date is calculated.
-- **Refill board** lists everyone due within 3, 7, 14 or 30 days (overdue first) in three columns: Due, Contacted, Confirmed. Move a customer along; "Picked up" resets the cycle from today.
-- Short notes per contact are kept with the customer.
 
-## Not included
-No SMS or WhatsApp sending (you make the call or message yourself), no login, no data export, single browser only. Customer health data is sensitive: keep the device protected and check local privacy rules before using real data.
+- Customers with a unique phone number and notes. A customer can be marked "do not remind", and then only in-person visits can be logged.
+- Refill plans per customer: medicine, refill interval in days, next due date.
+- Today page: late refills, due today, next 7 days, refilled this week, share of plans still active, and the refill queue sorted by how late each one is.
+- Log a contact (call, WhatsApp, SMS, in person) with an outcome:
+  - refilled: next due moves forward by the interval
+  - no answer or reminded: stays in the queue
+  - postponed: needs a date after today
+  - stopped: needs a reason, the plan leaves the queue (it can be restarted)
+- Contact history per customer, audit log, CSV export of customers, plans and contacts.
+- Team page for the admin to add users and change roles.
 
-## Run
-Open `index.html`.
+It does not send messages. It tells the team who to contact and records what happened.
 
-## Test
-`node test.js`
+## Roles
+
+| Role | Can do |
+|------|--------|
+| admin | everything, users, audit log |
+| pharmacist | add and edit customers and plans, log contacts, export |
+| viewer | read only, cannot export the contact log |
+
+The first account created on a fresh database becomes admin.
+
+## Run locally
+
+```
+node server.js          # SQLite file, http://localhost:3000
+npm test                # 10 tests
+```
+
+## Deploy (free)
+
+1. Create a Turso database, copy its URL and a read/write token.
+2. Import the repo in Vercel. Set `TURSO_URL`, `TURSO_TOKEN`, `SESSION_SECRET`.
+3. Open the site and create the admin account.
+
+## Limits
+
+- One pharmacy per database. No automatic sending of WhatsApp or SMS.
+- Dates are UTC days. Sessions are signed tokens kept in the browser.
